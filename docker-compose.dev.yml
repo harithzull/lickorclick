@@ -1,0 +1,26 @@
+# Local development override:
+# Run `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d postgres redis`
+# to run api, worker, and web natively with hot reload.
+
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:5432:5432"
+    networks:
+      - internal
+      - edge
+
+  redis:
+    ports:
+      - "127.0.0.1:6379:6379"
+    networks:
+      - internal
+      - sandbox
+      - edge
+
+  api:
+    environment:
+      CORS_ALLOWED_ORIGIN: "*"
+      PUBLIC_BASE_URL: "http://localhost:8088"
+    ports:
+      - "127.0.0.1:8080:8080"
