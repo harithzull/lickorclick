@@ -14,11 +14,27 @@ import {
 } from './types.js';
 
 let sharedBrowser: Browser | null = null;
+let browserScanCount = 0;
+let idleCloseTimer: NodeJS.Timeout | null = null;
+
+const MAX_SCANS_BEFORE_RECYCLE = 15;
+const BROWSER_IDLE_TTL_MS = 180_000;
+
+function scheduleIdleClose(): void {
+  if (idleCloseTimer) {
+    clearTimeout(idleCloseTimer);
+  }
+  idleCloseTimer = setTimeout(() => {
+    void closeBrowser();
+  }, BROWSER_IDLE_TTL_MS);
+  idleCloseTimer.unref?.();
+}
 
 async function getBrowser(): Promise<Browser> {
-  if (sharedBrowser && sharedBrowser.isConnected()) {
+  if (sharedBrowser && sharedBrowser.isConnected() && browserScanCount < MAX_SCANS_BEFORE_RECYCLE) {
     return sharedBrowser;
   }
+  await closeBrowser();
   sharedBrowser = await chromium.launch({
     headless: true,
     args: [
@@ -34,13 +50,19 @@ async function getBrowser(): Promise<Browser> {
       '--no-first-run',
     ],
   });
+  browserScanCount = 0;
   return sharedBrowser;
 }
 
 export async function closeBrowser(): Promise<void> {
+  if (idleCloseTimer) {
+    clearTimeout(idleCloseTimer);
+    idleCloseTimer = null;
+  }
   if (sharedBrowser) {
     await sharedBrowser.close().catch(() => {});
     sharedBrowser = null;
+    browserScanCount = 0;
   }
 }
 
@@ -254,5 +276,7 @@ export async function visitInSandbox(
     };
   } finally {
     await context.close().catch(() => {});
+    browserScanCount++;
+    scheduleIdleClose();
   }
 }

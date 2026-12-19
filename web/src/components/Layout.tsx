@@ -46,6 +46,9 @@ export function Layout({ children }: { children: ReactNode }) {
             <NavLink to="/simulator" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
               WhatsApp Simulator
             </NavLink>
+            <NavLink to="/whatsapp-setup" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+              WhatsApp Setup
+            </NavLink>
             <NavLink to="/threat-feed" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
               Threat Feed
             </NavLink>
@@ -83,6 +86,9 @@ export function Layout({ children }: { children: ReactNode }) {
           </NavLink>
           <NavLink to="/simulator" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={() => setMenuOpen(false)}>
             WhatsApp Simulator
+          </NavLink>
+          <NavLink to="/whatsapp-setup" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={() => setMenuOpen(false)}>
+            WhatsApp Setup
           </NavLink>
           <NavLink to="/threat-feed" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={() => setMenuOpen(false)}>
             Threat Feed

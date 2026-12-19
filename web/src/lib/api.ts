@@ -56,6 +56,13 @@ export function sendSimulatorMessage(message: string): Promise<SimulatorResponse
   });
 }
 
+export function sendBotReply(message: string): Promise<SimulatorResponse> {
+  return requestJSON<SimulatorResponse>('/api/v1/bot/reply', {
+    method: 'POST',
+    body: JSON.stringify({ message }),
+  });
+}
+
 export function subscribeScanEvents(
   publicId: string,
   onEvent: (ev: StageEvent) => void,

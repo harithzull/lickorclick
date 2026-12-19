@@ -260,9 +260,12 @@ export function ScannerPage() {
                 ))}
               </div>
             )}
-            <div style={{ marginTop: '1rem' }}>
+            <div style={{ marginTop: '1rem', display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
               <Link to="/simulator" className="btn-secondary">
-                Test in WhatsApp Bot Simulator
+                WhatsApp Bot Simulator
+              </Link>
+              <Link to="/whatsapp-setup" className="btn-secondary">
+                Setup on Your WhatsApp
               </Link>
             </div>
           </section>

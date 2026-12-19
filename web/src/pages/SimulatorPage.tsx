@@ -214,13 +214,15 @@ export function SimulatorPage() {
           </section>
 
           <section className="panel">
-            <h2 className="section-heading">Production Meta Webhook Security</h2>
-            <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--ink-muted)' }}>
-              In production, Meta sends webhooks to <span className="mono">POST /api/v1/webhooks/whatsapp</span>.
-              The Go API validates <span className="mono">X-Hub-Signature-256</span> via constant-time
-              HMAC-SHA256, hashes sender phone IDs with a salt before deduplication/rate-limiting,
-              and replies through the Meta Graph API.
+            <h2 className="section-heading">Use This Bot on Your Own WhatsApp</h2>
+            <p style={{ margin: '0 0 0.85rem', fontSize: '0.88rem', color: 'var(--ink-muted)' }}>
+              Want to forward links directly from your own WhatsApp? Connect via our public bot API
+              (<span className="mono">/api/v1/bot/reply</span>) or self-host the official Meta
+              WhatsApp Cloud API webhook with HMAC-SHA256 verification.
             </p>
+            <Link to="/whatsapp-setup" className="btn-primary">
+              Open WhatsApp Setup Guide
+            </Link>
           </section>
         </aside>
       </div>

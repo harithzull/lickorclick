@@ -69,15 +69,22 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("GET /api/v1/webhooks/whatsapp", s.handleWhatsAppChallenge)
 	s.mux.HandleFunc("POST /api/v1/webhooks/whatsapp", s.handleWhatsAppWebhook)
 	s.mux.HandleFunc("POST /api/v1/simulator/whatsapp", s.handleWhatsAppSimulator)
+	s.mux.HandleFunc("POST /api/v1/bot/reply", s.handleWhatsAppSimulator)
 }
 
 func (s *Server) withMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		origin := s.Cfg.CORSAllowedOrigin
-		if origin == "" {
-			origin = "*"
+		allowedOrigin := s.Cfg.CORSAllowedOrigin
+		if allowedOrigin == "" {
+			allowedOrigin = "*"
 		}
-		w.Header().Set("Access-Control-Allow-Origin", origin)
+		reqOrigin := strings.TrimSpace(r.Header.Get("Origin"))
+		if allowedOrigin != "*" && reqOrigin != "" && strings.EqualFold(reqOrigin, allowedOrigin) {
+			w.Header().Set("Access-Control-Allow-Origin", reqOrigin)
+			w.Header().Set("Vary", "Origin")
+		} else {
+			w.Header().Set("Access-Control-Allow-Origin", allowedOrigin)
+		}
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Hub-Signature-256")
 		w.Header().Set("X-Content-Type-Options", "nosniff")

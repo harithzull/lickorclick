@@ -1,5 +1,6 @@
 import { Redis } from 'ioredis';
 import { closeBrowser, visitInSandbox } from './browser.js';
+import { pruneOldScreenshots } from './storage.js';
 import { SandboxJob, SandboxResult } from './types.js';
 
 const REDIS_URL = process.env.REDIS_URL || 'redis://localhost:6379/0';
@@ -15,9 +16,17 @@ async function main() {
 
   console.log(`[worker] lickorClick Playwright sandbox started (queue=${JOB_QUEUE_KEY})`);
 
+  // Prune screenshots older than 7 days on startup and every 6 hours to keep disk bounded
+  void pruneOldScreenshots(SCREENSHOTS_DIR);
+  const pruneInterval = setInterval(() => {
+    void pruneOldScreenshots(SCREENSHOTS_DIR);
+  }, 6 * 60 * 60 * 1000);
+  pruneInterval.unref?.();
+
   const shutdown = async (sig: string) => {
     if (shuttingDown) return;
     shuttingDown = true;
+    clearInterval(pruneInterval);
     console.log(`[worker] received ${sig}, shutting down cleanly...`);
     await closeBrowser();
     await consumer.quit().catch(() => {});
